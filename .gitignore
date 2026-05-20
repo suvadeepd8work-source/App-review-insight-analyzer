@@ -1,0 +1,10 @@
+.env
+*.log
+__pycache__/
+*.pyc
+Phase_1_Data_Acquisition/data/
+Phase_2_Data_Processing/data/
+Phase_3_Theme_Engine/data/
+Phase_4_Note_Generator/output/
+.ipynb_checkpoints/
+.DS_Store
