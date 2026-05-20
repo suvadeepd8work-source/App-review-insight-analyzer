@@ -8,14 +8,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
-    const railwayApiUrl = process.env.RAILWAY_API_URL;
+    const backendApiUrl = process.env.BACKEND_API_URL || process.env.RAILWAY_API_URL;
 
-    // Flow 1: If Railway API URL is configured, route request directly to the Docker backend on Railway
-    if (railwayApiUrl) {
-      console.log(`Routing trigger request directly to Railway backend: ${railwayApiUrl}`);
+    // Flow 1: If Backend API URL is configured, route request directly to the Docker backend on Railway/Render
+    if (backendApiUrl) {
+      console.log(`Routing trigger request directly to container backend: ${backendApiUrl}`);
       // Trim trailing slash if present
-      const cleanUrl = railwayApiUrl.replace(/\/$/, "");
+      const cleanUrl = backendApiUrl.replace(/\/$/, "");
       const response = await fetch(`${cleanUrl}/api/run-pipeline?email=${encodeURIComponent(email)}&name=${encodeURIComponent(name || 'Suvadeep')}`, {
+
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
 
     if (!githubToken) {
       return NextResponse.json(
-        { error: 'Neither RAILWAY_API_URL nor GITHUB_PAT environment variables are configured on Vercel.' },
+        { error: 'Neither BACKEND_API_URL nor GITHUB_PAT environment variables are configured on Vercel.' },
         { status: 500 }
       );
     }

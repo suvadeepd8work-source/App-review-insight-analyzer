@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: groww-pulse-analyzer-api
+    env: docker
+    dockerfilePath: Dockerfile
+    plan: free
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: GROQ_API_KEY
+        sync: false # User will input this on Render dashboard
+      - key: EMAIL_SENDER
+        sync: false # User will input this on Render dashboard
+      - key: EMAIL_PASSWORD
+        sync: false # User will input this on Render dashboard
