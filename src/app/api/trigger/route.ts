@@ -8,12 +8,38 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
+    const railwayApiUrl = process.env.RAILWAY_API_URL;
+
+    // Flow 1: If Railway API URL is configured, route request directly to the Docker backend on Railway
+    if (railwayApiUrl) {
+      console.log(`Routing trigger request directly to Railway backend: ${railwayApiUrl}`);
+      // Trim trailing slash if present
+      const cleanUrl = railwayApiUrl.replace(/\/$/, "");
+      const response = await fetch(`${cleanUrl}/api/run-pipeline?email=${encodeURIComponent(email)}&name=${encodeURIComponent(name || 'Suvadeep')}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        return NextResponse.json({ error: `Railway API failed: ${errorText}` }, { status: response.status });
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: 'GROWW review analyzer pipeline has been successfully triggered directly on your Railway Docker container!'
+      });
+    }
+
+    // Flow 2: Fallback to GitHub Actions dispatch if Railway URL is not configured
     const githubToken = process.env.GITHUB_PAT;
     const githubRepo = "suvadeepd8work-source/App-review-insight-analyzer";
 
     if (!githubToken) {
       return NextResponse.json(
-        { error: 'GitHub Personal Access Token (GITHUB_PAT) is not configured in Vercel. Please add it in project settings.' },
+        { error: 'Neither RAILWAY_API_URL nor GITHUB_PAT environment variables are configured on Vercel.' },
         { status: 500 }
       );
     }
