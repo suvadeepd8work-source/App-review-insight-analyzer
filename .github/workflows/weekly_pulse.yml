@@ -4,7 +4,17 @@ on:
   schedule:
     # 3:35 PM IST is 10:05 AM UTC. 1 represents Monday.
     - cron: '5 10 * * 1'
-  workflow_dispatch: # Allows manual trigger from the GitHub Actions UI
+  workflow_dispatch: # Allows manual trigger from the GitHub Actions UI or API
+    inputs:
+      email:
+        description: 'Recipient Email'
+        required: true
+        default: 'suvadeepd8@gmail.com'
+      name:
+        description: 'Recipient Name'
+        required: false
+        default: 'Suvadeep'
+
 
 jobs:
   run-pipeline:
@@ -31,4 +41,5 @@ jobs:
           EMAIL_SENDER: ${{ secrets.EMAIL_SENDER }}
           EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
         run: |
-          python main.py --phase 0 --email "suvadeepd8@gmail.com" --name "Suvadeep"
+          python main.py --phase 0 --email "${{ github.event.inputs.email || 'suvadeepd8@gmail.com' }}" --name "${{ github.event.inputs.name || 'Suvadeep' }}"
+
